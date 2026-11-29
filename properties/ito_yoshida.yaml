@@ -11,7 +11,7 @@ location:
   lon: 139.105  # 【仮定】同上
 facility_type: vacation_rental
 rooms: 1
-capacity: 8            # 【仮定】4LDK からの想定定員
+capacity: 6
 floor_area_m2: 106.11
 available_nights_per_year: 365   # 旅館業許可（簡易宿所）
 acquisition_price: 3000000
@@ -27,6 +27,6 @@ financing:
 tax:
   entity: corporate    # 【仮定】
 payback_basis: equity
-opening: 2027-07-01    # 【仮定】取得・改修・許可取得に約半年
+opening: 2027-10-01
 opex_overrides:
   other_fixed: 30000   # 自治会費 2,500円/月
