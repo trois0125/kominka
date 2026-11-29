@@ -1,0 +1,18 @@
+name: テスト一棟貸し
+location:
+  prefecture: サンプル県
+  municipality: サンプル市
+  lat: 35.0
+  lon: 135.0
+facility_type: vacation_rental
+rooms: 1
+capacity: 6
+floor_area_m2: 120
+building:
+  structure: wood
+  age_years: 40
+financing:
+  equity_ratio: 0.3
+  annual_rate: 0.015
+  years: 15
+opening: 2027-04-01
