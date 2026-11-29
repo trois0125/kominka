@@ -1,0 +1,11 @@
+source: "仮置き値（出典調査前）"
+items:
+  - {key: cleaning, label: 清掃費, basis: per_booking, amount: 8000}
+  - {key: linen, label: リネン, basis: per_booking, amount: 2000}
+  - {key: consumables, label: 消耗品, basis: per_occupied_room_night, amount: 500}
+  - {key: management, label: 運営代行費, basis: pct_of_revenue, amount: 0.20}
+  - {key: utilities, label: 光熱費, basis: fixed_annual, amount: 360000}
+  - {key: internet, label: 通信費, basis: fixed_annual, amount: 60000}
+  - {key: insurance, label: 保険料, basis: fixed_annual, amount: 60000}
+  - {key: property_tax, label: 固定資産税, basis: fixed_annual, amount: 150000}
+  - {key: repair_reserve, label: 修繕積立, basis: pct_of_revenue, amount: 0.03}

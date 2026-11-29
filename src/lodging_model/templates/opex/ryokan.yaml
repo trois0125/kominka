@@ -1,0 +1,10 @@
+source: "仮置き値（出典調査前）"
+items:
+  - {key: staff, label: 人件費, basis: per_room_annual, amount: 1800000}
+  - {key: cleaning_linen, label: 清掃・リネン, basis: per_occupied_room_night, amount: 2500}
+  - {key: food, label: 食材費, basis: per_occupied_room_night, amount: 6000}
+  - {key: utilities, label: 光熱費, basis: per_room_annual, amount: 300000}
+  - {key: system, label: システム費, basis: fixed_annual, amount: 600000}
+  - {key: insurance, label: 保険料, basis: per_room_annual, amount: 20000}
+  - {key: property_tax, label: 固定資産税, basis: per_room_annual, amount: 60000}
+  - {key: repair_reserve, label: 修繕積立, basis: pct_of_revenue, amount: 0.03}
