@@ -1,0 +1,20 @@
+source: "仮置き値（出典調査前）"
+# 延床 1 m² あたりの改修費（円）: low / mid / high
+renovation_per_m2:
+  vacation_rental:
+    light: {low: 50000, mid: 80000, high: 120000}
+    standard: {low: 100000, mid: 150000, high: 220000}
+    full: {low: 200000, mid: 300000, high: 450000}
+  hotel:
+    light: {low: 80000, mid: 120000, high: 180000}
+    standard: {low: 150000, mid: 220000, high: 320000}
+    full: {low: 300000, mid: 420000, high: 600000}
+  ryokan:
+    light: {low: 80000, mid: 120000, high: 180000}
+    standard: {low: 150000, mid: 220000, high: 320000}
+    full: {low: 300000, mid: 420000, high: 600000}
+# 1 室あたりの開業準備費（家具・備品・許認可・開業前販促）
+preopening_per_room:
+  vacation_rental: 2000000
+  hotel: 800000
+  ryokan: 1200000
