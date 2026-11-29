@@ -127,3 +127,34 @@ def render_html(result: EvaluationResult) -> str:
         chart=_chart(result), fictional=_uses_fictional(result), assumptions=assumptions,
         sens_years=lambda v: _years(v, horizon), months=range(1, 13),
     )
+
+
+def render_summary_html(rows, refs, target_budget: float, max_budget: float, ref_capacity: int,
+                        ref_floor_area: float) -> str:
+    """候補物件の一括判定の一覧ページ。"""
+    from .config import FEATURE_LABELS
+    from .decision import decide as _decide
+
+    env = Environment(autoescape=True, trim_blocks=True, lstrip_blocks=True)
+    env.filters.update(man=_man, pct=_pct)
+    template = env.from_string(
+        (resources.files("lodging_model") / "templates" / "summary.html.j2").read_text(encoding="utf-8"))
+    items = []
+    for i, row in enumerate(rows, start=1):
+        r = row.result
+        item = {"rank": i, "row": row, "features": "・".join(FEATURE_LABELS[f] for f in row.candidate.spec.features)}
+        if r is not None:
+            d = r.decision
+            base_d = _decide(r.projections["base"], d.basis, r.spec.assumptions.payback_limit_years)
+            horizon = r.spec.assumptions.horizon_years
+            item.update(
+                go=d.go, total=r.investment.total, comps=len(r.selection.comps),
+                insufficient=r.selection.insufficient,
+                payback=_years(d.payback_equity if d.basis == "equity" else d.payback_total, horizon),
+                payback_base=_years(base_d.payback_equity if d.basis == "equity" else base_d.payback_total, horizon),
+                estimated_renovation=r.investment.renovation.kind == "estimate",
+            )
+        items.append(item)
+    fictional = any(FICTIONAL_MARKER in c.source for row in rows if row.result for c in row.result.selection.comps)
+    return template.render(items=items, refs=refs, target=target_budget, maximum=max_budget,
+                           ref_capacity=ref_capacity, ref_floor_area=ref_floor_area, fictional=fictional)

@@ -14,6 +14,7 @@ HEADER_COLUMNS = COLUMNS[:13]
 WIDE_COLUMNS = HEADER_COLUMNS + ["occupancy_is_actual", "annual_adr_jpy", "annual_occupancy"]
 WIDE_MONTHLY = [f"adr_m{m:02d}" for m in range(1, 13)] + [f"occ_m{m:02d}" for m in range(1, 13)]
 FACILITY_TYPES = {"vacation_rental", "hotel", "ryokan"}
+FEATURES = {"onsen", "sauna", "pool", "ocean_view"}
 
 
 @dataclass(frozen=True)
@@ -44,6 +45,7 @@ class Comp:
     annual_adr: float | None = None
     annual_occupancy: float | None = None
     annual_occupancy_is_actual: bool = False
+    features: frozenset[str] = frozenset()  # 温泉・サウナなど単価に効く設備（任意の features 列）
 
     def annual_mean(self, attr: str) -> float:
         if attr == "adr" and self.annual_adr is not None:
@@ -92,6 +94,14 @@ def _check_occ(occ: float) -> float:
     return occ
 
 
+def _parse_features(text: str | None) -> frozenset[str]:
+    tags = frozenset(t.strip() for t in (text or "").replace(",", ";").split(";") if t.strip())
+    unknown = tags - FEATURES
+    if unknown:
+        raise ValueError(f"features に未知の設備があります: {sorted(unknown)}（使えるもの: {sorted(FEATURES)}）")
+    return tags
+
+
 def _header(row: dict) -> dict:
     if row["facility_type"] not in FACILITY_TYPES:
         raise ValueError(f"facility_type が不正: {row['facility_type']}")
@@ -109,6 +119,7 @@ def _header(row: dict) -> dict:
         "rating": float(row["rating"] or 0),
         "source": row["source"],
         "retrieved_on": date.fromisoformat(row["retrieved_on"]),
+        "features": _parse_features(row.get("features")),
     }
 
 

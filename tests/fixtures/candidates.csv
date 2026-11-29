@@ -1,0 +1,4 @@
+candidate_id,name,url,price_jpy,lat,lon,municipality,capacity,floor_area_m2,structure,built_year,renovation_grade,renovation_cost_jpy,features,notes
+A,安い平屋,https://example.com/a,3000000,35.0,135.0,サンプル市,6,80,wood,1990,light,,,
+B,高い別荘,https://example.com/b,40000000,35.0,135.0,サンプル市,6,150,wood,2005,,10000000,,
+C,遠すぎる,https://example.com/c,5000000,36.0,135.0,遠い市,6,80,wood,1990,,,,海から遠い

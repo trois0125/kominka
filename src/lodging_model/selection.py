@@ -3,7 +3,7 @@ import math
 from dataclasses import dataclass
 
 from .comps import Comp
-from .config import FACILITY_LABELS, PropertySpec
+from .config import FACILITY_LABELS, FEATURE_LABELS, PropertySpec
 
 
 @dataclass(frozen=True)
@@ -31,6 +31,13 @@ def _in_band(value: float, target: float, ratio: float) -> bool:
     return target / ratio <= value <= target * ratio
 
 
+def _features_match(comp: Comp, spec: PropertySpec) -> bool:
+    """候補に設備があれば、その設備をすべて持つ比較物件。設備がなければ、設備のない比較物件。"""
+    if spec.features:
+        return set(spec.features) <= comp.features
+    return not comp.features
+
+
 def select_comps(spec: PropertySpec, comps: list[Comp]) -> CompSelection:
     a = spec.assumptions
     ratio = a.band_ratio
@@ -41,11 +48,17 @@ def select_comps(spec: PropertySpec, comps: list[Comp]) -> CompSelection:
         if c.facility_type == spec.facility_type
         and _in_band(c.capacity, spec.capacity, ratio)
         and _in_band(c.rooms, spec.rooms, ratio)
+        and _features_match(c, spec)
     ]
     steps = sorted(a.radius_steps_km)
 
+    if spec.features:
+        feature_text = "設備「" + "・".join(FEATURE_LABELS[f] for f in spec.features) + "」あり"
+    else:
+        feature_text = "設備なし（温泉・サウナ・プール・海の眺望のない物件）"
+
     def criteria(radius: float) -> str:
-        return (f"施設タイプ「{FACILITY_LABELS[spec.facility_type]}」、"
+        return (f"施設タイプ「{FACILITY_LABELS[spec.facility_type]}」、{feature_text}、"
                 f"定員 {spec.capacity / ratio:g}〜{spec.capacity * ratio:g} 人、"
                 f"客室数 {spec.rooms / ratio:g}〜{spec.rooms * ratio:g} 室、"
                 f"候補地から半径 {radius:g} km 以内")

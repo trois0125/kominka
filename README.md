@@ -29,6 +29,19 @@ lodging-model evaluate examples/properties/ryokan.yaml \
 
 終了コードは成功時 0、入力エラー（比較物件が見つからない、借入額が総投資額を超える等）のとき 2 です。
 
+### 候補物件の一括判定
+
+```bash
+lodging-model screen data/ito/candidates.csv \
+  --base properties/ito_screen_base.yaml \
+  --comps data/ito/comps_airroi.csv \
+  --seasonality data/ito/seasonality_airroi.csv \
+  --unit-prices data/sample/acquisition_unit_prices.csv \
+  --out-dir out/ito_screen
+```
+
+候補物件 CSV（1 行 = 1 物件：価格・位置・定員・延床・構造・築年・改修・設備）と共通設定 YAML（借入条件・開業時期など）から全候補を判定し、`summary.html`（順位一覧と、設備の種類ごとの「Go になる総投資額の目安」）、`summary.csv`、各物件のレポートを出力します。`--target-budget`・`--max-budget` で総投資額の目安と上限（既定 2,000 万円・3,000 万円）を変えられます。
+
 ## 入力ファイル
 
 ### 物件条件（YAML）
@@ -53,6 +66,7 @@ lodging-model evaluate examples/properties/ryokan.yaml \
 `comp_id,name,lat,lon,prefecture,facility_type,rooms,capacity,floor_area_m2,review_count,rating,source,retrieved_on,month,adr_jpy,occupancy,occupancy_is_actual`
 
 - `adr_jpy`: 稼働した 1 客室 1 泊あたりの平均単価（円）
+- 任意の `features` 列: `onsen`/`sauna`/`pool`/`ocean_view` をセミコロン区切りで。候補物件に設備があれば同じ設備を持つ比較物件だけ、なければ設備のない比較物件だけと比べます
 - `occupancy`: 0〜1。`occupancy_is_actual` は実績なら `true`、掲載カレンダー等からの推計なら `false`
 - 利用規約に反する方法（禁止されたスクレイピング等）でデータを集めないでください
 

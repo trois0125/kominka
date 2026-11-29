@@ -51,3 +51,19 @@ def test_wide_csv_row_without_any_values_rejected(tmp_path):
     bad.write_text(lines[0] + "\n" + ",".join(cells) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="2 行目"):
         CsvCompSource(bad).load()
+
+
+def test_features_column_parsed_and_optional():
+    comps = {c.comp_id: c for c in CsvCompSource(FIXTURES / "comps_wide_features.csv").load()}
+    assert comps["W001"].features == frozenset({"onsen", "ocean_view"})
+    assert comps["W002"].features == frozenset()
+    plain = {c.comp_id: c for c in CsvCompSource(FIXTURES / "comps_wide.csv").load()}
+    assert plain["W001"].features == frozenset()
+
+
+def test_unknown_feature_rejected(tmp_path):
+    text = (FIXTURES / "comps_wide_features.csv").read_text(encoding="utf-8").replace("onsen;ocean_view", "jacuzzi")
+    bad = tmp_path / "bad.csv"
+    bad.write_text(text, encoding="utf-8")
+    with pytest.raises(ValueError, match="jacuzzi"):
+        CsvCompSource(bad).load()

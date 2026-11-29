@@ -1,0 +1,8 @@
+location: {prefecture: サンプル県, municipality: サンプル市, lat: 35.0, lon: 135.0}
+facility_type: vacation_rental
+rooms: 1
+available_nights_per_year: 365
+renovation_grade: standard
+building: {structure: wood, age_years: 0, building_ratio: 0.5}
+financing: {equity_ratio: 0.3, annual_rate: 0.02, years: 15}
+opening: 2027-10-01

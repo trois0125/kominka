@@ -7,6 +7,8 @@ import yaml
 from pydantic import BaseModel, Field, model_validator
 
 FacilityType = Literal["vacation_rental", "hotel", "ryokan"]
+Feature = Literal["onsen", "sauna", "pool", "ocean_view"]
+FEATURE_LABELS: dict[str, str] = {"onsen": "温泉", "sauna": "サウナ", "pool": "プール", "ocean_view": "海の眺望"}
 Scenario = Literal["pessimistic", "base", "optimistic"]
 SCENARIOS: tuple[Scenario, ...] = ("pessimistic", "base", "optimistic")
 
@@ -97,6 +99,8 @@ class PropertySpec(BaseModel):
     payback_basis: Literal["equity", "total"] = "equity"
     opening: date
     opex_overrides: dict[str, float] = Field(default_factory=dict)
+    # 単価に効く設備。比較物件は同じ設備をすべて持つものに絞る（空なら設備なしの比較物件と比べる）
+    features: list[Feature] = Field(default_factory=list)
     assumptions: Assumptions = Field(default_factory=Assumptions)
 
 
