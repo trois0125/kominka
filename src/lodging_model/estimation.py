@@ -54,15 +54,20 @@ class QuantileEstimator:
                 month_comps = [c.months[m] for c in comps if m in c.months]
                 if len(month_comps) >= a.min_comps_per_month:
                     src = f"比較物件 {len(month_comps)} 件の {m} 月の{label}"
+                    n_est = sum(not x.occupancy_is_actual for x in month_comps)
+                    occ_note = f"（{len(month_comps)} 件中 {n_est} 件が推計稼働率）" if n_est else "（稼働率はすべて実績）"
                     adr[m] = Sourced(float(np.quantile([x.adr for x in month_comps], q)), "comps", src)
-                    occ[m] = Sourced(float(np.quantile([x.occupancy for x in month_comps], q)), "comps", src)
+                    occ[m] = Sourced(float(np.quantile([x.occupancy for x in month_comps], q)),
+                                     "estimate" if n_est else "comps", src + occ_note)
                 else:
                     base_src = f"比較物件 {len(comps)} 件の年間平均の{label}"
-                    adr[m] = Sourced(float(np.quantile(annual_adr, q)), "statistic",
+                    n_est = sum(any(not x.occupancy_is_actual for x in c.months.values()) for c in comps)
+                    occ_note = f"（{len(comps)} 件中 {n_est} 件が推計稼働率を含む）" if n_est else ""
+                    adr[m] = Sourced(float(np.quantile(annual_adr, q)), "comps",
                                      f"{base_src}（{m} 月は比較物件データ不足のため季節補正なし）")
                     value = min(1.0, float(np.quantile(annual_occ, q)) * seasonal.factors[m])
-                    occ[m] = Sourced(value, "statistic",
-                                     f"{base_src} × 季節係数 {seasonal.factors[m]:.2f}（{seasonal.source}）")
+                    occ[m] = Sourced(value, "estimate" if n_est else "statistic",
+                                     f"{base_src} × 季節係数 {seasonal.factors[m]:.2f}（{seasonal.source}）{occ_note}")
             result[scenario] = MonthlyDrivers(adr, occ)
         return result
 

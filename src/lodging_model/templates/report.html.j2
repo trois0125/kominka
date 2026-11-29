@@ -116,10 +116,10 @@
   <div class="warn">⚠ 件数不足：比較物件が {{ r.selection.comps | length }} 件しかありません（最低 {{ spec.assumptions.min_comps }} 件）。推計の信頼性が低くなっています。</div>
 {% endif %}
   <div class="scroll"><table>
-    <thead><tr><th>ID</th><th class="wrap">名称</th><th>客室</th><th>定員</th><th>年平均単価</th><th>年平均稼働率</th><th>レビュー</th><th class="wrap">出典（取得日）</th></tr></thead>
+    <thead><tr><th>ID</th><th class="wrap">名称</th><th>客室</th><th>定員</th><th>年平均単価</th><th>年平均稼働率</th><th>稼働率の種類</th><th>レビュー</th><th class="wrap">出典（取得日）</th></tr></thead>
     <tbody>
     {% for c in r.selection.comps %}
-      <tr class="kind-comps"><td>{{ c.comp_id }}</td><td class="wrap">{{ c.name }}</td><td>{{ c.rooms }}</td><td>{{ c.capacity }}</td><td>{{ c.annual_mean('adr') | yen }}</td><td>{{ c.annual_mean('occupancy') | pct }}</td><td>{{ c.review_count }}（{{ c.rating }}）</td><td class="wrap">{{ c.source }}（{{ c.retrieved_on }}）</td></tr>
+      <tr class="kind-comps"><td>{{ c.comp_id }}</td><td class="wrap">{{ c.name }}</td><td>{{ c.rooms }}</td><td>{{ c.capacity }}</td><td>{{ c.annual_mean('adr') | yen }}</td><td>{{ c.annual_mean('occupancy') | pct }}</td>{% set n_act = c.months.values() | selectattr('occupancy_is_actual') | list | length %}<td class="{{ 'kind-comps' if n_act == c.months | length else 'kind-estimate' }}">{{ '実績' if n_act == c.months | length else ('推計' if n_act == 0 else '一部推計') }}</td><td>{{ c.review_count }}（{{ c.rating }}）</td><td class="wrap">{{ c.source }}（{{ c.retrieved_on }}）</td></tr>
     {% endfor %}
     </tbody>
   </table></div>
@@ -172,6 +172,9 @@
 
   <h2>4. 逆算（損益分岐）</h2>
   <p class="note">{% if d.go %}現在 Go です。ほかの前提を固定したまま、どこまで悪化しても Go を保てるかを示します。{% else %}現在 No-Go です。ほかの前提を固定したまま、どこまで改善すれば Go になるかを示します。{% endif %}（悲観シナリオ）</p>
+{% if spec.financing.loan_amount is not none %}
+  <p class="note">借入額を {{ spec.financing.loan_amount | man }} に固定した物件です。改修費の逆算では借入額を固定したまま計算し、総投資額が借入額を下回る場合は借入を総投資額まで減らす（自己資金 0）前提にしています。</p>
+{% endif %}
   <div class="scroll"><table>
     <thead><tr><th>前提</th><th>結果</th></tr></thead>
     <tbody>

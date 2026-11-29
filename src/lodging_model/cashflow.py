@@ -76,7 +76,7 @@ def project(spec: PropertySpec, drivers: MonthlyDrivers, opex_items: list[OpexIt
         ramp = a.ramp_up[min(y, len(a.ramp_up) - 1)]
         room = net = occupied = bookings = 0.0
         for cal_year, m in months[y * 12:(y + 1) * 12]:
-            occ = max(0.0, drivers.occupancy[m].value + adj.occupancy_delta)
+            occ = min(1.0, max(0.0, drivers.occupancy[m].value + adj.occupancy_delta))
             r = month_revenue(spec.rooms, drivers.adr[m].value * adj.adr_multiplier, occ,
                               operating_days(cal_year, m, spec.available_nights_per_year), ramp, a)
             room += r.room_revenue

@@ -45,3 +45,20 @@ def test_never_paid_back_is_no_go_with_message():
     d = decide(proj([1e5] * 10, equity=10e6, total=30e6), "equity", 5)
     assert not d.go and d.checks[1].detail == "10年以内に回収できず"
     assert d.payback_equity is None
+
+
+def test_zero_target_still_requires_recovering_losses():
+    assert payback_years([-1e6] + [1e5] * 9, 0) is None
+    assert payback_years([-1e6, 2e6], 0) == pytest.approx(1.5)
+
+
+def test_zero_equity_with_unrecovered_loss_is_no_go():
+    d = decide(proj([-1e6] + [1e5] * 9, equity=0, total=30e6), "equity", 5)
+    assert d.payback_equity is None and not d.go
+
+
+def test_payback_display_never_contradicts_check():
+    # 累積 0,2,4,6,8 → 10 に届くのは 5 年目の後、6 年目に 0.04 年分
+    d = decide(proj([0, 2, 2, 2, 2, 50] + [1] * 4, equity=10.08, total=100), "equity", 5)
+    assert not d.checks[1].passed
+    assert "5.1 年" in d.checks[1].detail

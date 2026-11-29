@@ -12,7 +12,9 @@ from jinja2 import Environment  # noqa: E402
 
 from .capex import GRADE_LABELS  # noqa: E402
 from .config import FACILITY_LABELS, SCENARIO_LABELS, SCENARIOS  # noqa: E402
-from .decision import BASIS_LABELS  # noqa: E402
+from .decision import BASIS_LABELS, format_years  # noqa: E402
+from .depreciation import (EQUIPMENT_LIFE, FIXTURES_LIFE, RENOVATION_BUILDING_SHARE,  # noqa: E402
+                           USEFUL_LIFE, used_building_life)
 from .opex import BASIS_LABELS as OPEX_BASIS_LABELS  # noqa: E402
 from .pipeline import EvaluationResult  # noqa: E402
 from .provenance import KIND_LABELS  # noqa: E402
@@ -35,7 +37,7 @@ def _yen(v: float) -> str:
 
 
 def _years(v: float | None, horizon: int) -> str:
-    return f"{horizon}年以内に回収できず" if v is None else f"{v:.1f} 年"
+    return f"{horizon}年以内に回収できず" if v is None else format_years(v)
 
 
 def _pct(v: float) -> str:
@@ -80,6 +82,8 @@ def render_html(result: EvaluationResult) -> str:
     a = spec.assumptions
     horizon = a.horizon_years
     d = result.decision
+    legal = USEFUL_LIFE[spec.building.structure]
+    pess = result.projections["pessimistic"]
     assumptions = [
         ("悲観・基本・楽観の分位点", f"{a.pessimistic_quantile:g} / {a.base_quantile:g} / {a.optimistic_quantile:g}"),
         ("立ち上がり期の掛け目（稼働率に適用）",
@@ -93,6 +97,18 @@ def render_html(result: EvaluationResult) -> str:
         ("計算期間 / 回収期限", f"{horizon} 年 / {a.payback_limit_years} 年"),
         ("税", f"{'法人' if spec.tax.entity == 'corporate' else '個人'}・実効税率"
                f"{' ' + _pct(spec.tax.effective_rate) if spec.tax.effective_rate is not None else ' 30%（既定値）'}"),
+        ("取得価格のうち建物の割合（減価償却の対象）",
+         f"{spec.building.building_ratio * 100:.0f}%"
+         + ("" if "building_ratio" in spec.building.model_fields_set else "（未入力のため既定値。仮定値）")),
+        ("改修費のうち建物本体に計上する割合",
+         f"{RENOVATION_BUILDING_SHARE * 100:.0f}%（残り {(1 - RENOVATION_BUILDING_SHARE) * 100:.0f}% は建物附属設備）"),
+        ("耐用年数（定額法）",
+         f"取得建物 {used_building_life(legal, spec.building.age_years)} 年"
+         f"（法定 {legal} 年・築 {spec.building.age_years} 年から中古の簡便法で算出）／"
+         f"改修の建物本体 {legal} 年／建物附属設備 {EQUIPMENT_LIFE} 年／開業準備費（器具備品） {FIXTURES_LIFE} 年"),
+        ("欠損金の扱い", "赤字は計算期間内で無期限に繰り越し、翌年以降の利益と相殺（簡易計算）"),
+        ("借入額 / 自己資金",
+         f"{_man(pess.total_investment - pess.equity)} / {_man(pess.equity)}（総投資額 {_man(pess.total_investment)}）"),
         ("借入条件",
          (f"借入額 {_man(spec.financing.loan_amount)}" if spec.financing.loan_amount is not None
           else f"自己資金比率 {_pct(spec.financing.equity_ratio)}")

@@ -56,3 +56,14 @@ def test_unrecovered_payback_rendered_as_text(result_vr):
 def test_both_payback_bases_and_chosen_basis_shown(result_vr):
     html = render_html(result_vr)
     assert "自己資金基準" in html and "総投資額基準" in html and "判定に使用" in html
+
+
+def test_depreciation_tax_and_loan_assumptions_disclosed(result_vr):
+    html = render_html(result_vr)
+    for text in ["取得価格のうち建物の割合", "改修費のうち建物本体", "簡便法", "欠損", "借入額"]:
+        assert text in html
+
+
+def test_estimated_occupancy_flag_shown_in_comps_table(result_vr):
+    html = render_html(result_vr)
+    assert "稼働率の種類" in html and "推計" in html

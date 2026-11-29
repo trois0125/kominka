@@ -83,3 +83,9 @@ def test_fixed_loan_capped_when_renovation_adjustment_shrinks_total():
                 Adjustments(renovation_multiplier=0.4))
     assert p.total_investment == pytest.approx(38e6)
     assert p.equity == pytest.approx(0)
+
+
+def test_adjusted_occupancy_capped_before_ramp():
+    p = project(make_spec(), flat_drivers(10000, 0.9), [], inv(), "base", Adjustments(occupancy_delta=0.3))
+    assert p.rows[0].room_revenue == pytest.approx(365 * 10000 * 1.0 * 0.6)
+    assert p.rows[1].room_revenue == pytest.approx(365 * 10000 * 1.0 * 0.8)

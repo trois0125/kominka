@@ -18,8 +18,8 @@ SPEC = PropertySpec.model_validate({
 FLAT = SeasonalIndex({m: 1.0 for m in range(1, 13)}, "フラット")
 
 
-def comp(i, adr_by_month, occ=0.5):
-    months = {m: CompMonth(m, a, occ, False) for m, a in adr_by_month.items()}
+def comp(i, adr_by_month, occ=0.5, actual=True):
+    months = {m: CompMonth(m, a, occ, actual) for m, a in adr_by_month.items()}
     return Comp(f"C{i}", f"比較{i}", 35.0, 135.0, "サンプル県", "vacation_rental", 1, 6, 100, 10, 4.5,
                 "テスト", date(2026, 11, 1), months)
 
@@ -56,3 +56,23 @@ def test_fallback_occupancy_is_capped_at_one():
     idx = SeasonalIndex({m: 1.5 for m in range(1, 13)}, "テスト統計")
     d = QuantileEstimator().estimate(selection(comps), SPEC, idx)
     assert d["base"].occupancy[7].value == 1.0
+
+
+def test_estimated_comp_occupancy_is_labelled_estimate_not_actual():
+    comps = [comp(i, {m: 20000 for m in range(1, 13)}, actual=(i < 2)) for i in range(5)]
+    d = QuantileEstimator().estimate(selection(comps), SPEC, FLAT)
+    occ = d["base"].occupancy[5]
+    assert occ.kind == "estimate"
+    assert "5 件中 3 件が推計稼働率" in occ.source
+    assert d["base"].adr[5].kind == "comps"
+
+
+def test_all_actual_comp_occupancy_stays_comps():
+    comps = [comp(i, {m: 20000 for m in range(1, 13)}) for i in range(5)]
+    assert QuantileEstimator().estimate(selection(comps), SPEC, FLAT)["base"].occupancy[5].kind == "comps"
+
+
+def test_fallback_adr_is_comps_derived_not_statistic():
+    comps = [comp(i, {1: 20000}) for i in range(5)]
+    d = QuantileEstimator().estimate(selection(comps), SPEC, FLAT)
+    assert d["base"].adr[7].kind == "comps"

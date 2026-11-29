@@ -8,7 +8,7 @@ KIND_LABELS: dict[str, str] = {
     "input": "入力値",
     "estimate": "推計値",
     "assumption": "仮定値",
-    "comps": "比較物件実績",
+    "comps": "比較物件",
     "statistic": "公的統計",
 }
 
