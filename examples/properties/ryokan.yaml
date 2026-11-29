@@ -1,0 +1,14 @@
+# 架空の例: 旅館の事業承継・改修（10 月開業）
+name: 架空の温泉旅館
+location: {prefecture: サンプル県, municipality: サンプル市, lat: 35.02, lon: 134.99}
+facility_type: ryokan
+rooms: 12
+capacity: 36
+floor_area_m2: 700
+renovation_grade: standard
+building: {structure: wood, age_years: 45, building_ratio: 0.5}
+financing: {equity_ratio: 0.25, annual_rate: 0.02, years: 20}
+tax: {entity: corporate}
+payback_basis: equity
+opening: 2027-10-01
+opex_overrides: {staff: 1500000}

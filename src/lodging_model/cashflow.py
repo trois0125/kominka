@@ -60,7 +60,11 @@ def project(spec: PropertySpec, drivers: MonthlyDrivers, opex_items: list[OpexIt
     horizon = a.horizon_years
 
     total = inv.acquisition.value + inv.renovation.value * adj.renovation_multiplier + inv.preopening.value
-    loan = resolve_loan_amount(spec.financing, total, equity_ratio_override=adj.equity_ratio)
+    if adj.renovation_multiplier != 1.0 and adj.equity_ratio is None and spec.financing.loan_amount is not None:
+        # 借入額固定の物件で改修費を下げる調整をしたとき、借入は総投資額を上限とする
+        loan = min(spec.financing.loan_amount, total)
+    else:
+        loan = resolve_loan_amount(spec.financing, total, equity_ratio_override=adj.equity_ratio)
     equity = total - loan
     rate = max(0.0, spec.financing.annual_rate + adj.annual_rate_delta)
     loans = loan_schedule(loan, rate, spec.financing.years, spec.financing.method, horizon)

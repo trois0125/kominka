@@ -1,0 +1,14 @@
+# 架空の例: 中古ビルを改修したホテル
+name: 架空のシティホテル
+location: {prefecture: サンプル県, municipality: サンプル市, lat: 34.99, lon: 135.0}
+facility_type: hotel
+rooms: 40
+capacity: 80
+floor_area_m2: 1200
+acquisition_price: 180000000
+renovation_grade: light
+building: {structure: rc, age_years: 25, building_ratio: 0.6}
+financing: {loan_amount: 180000000, annual_rate: 0.018, years: 20}
+tax: {entity: corporate}
+payback_basis: equity
+opening: 2027-04-01

@@ -75,3 +75,11 @@ def test_adr_and_occupancy_adjustments():
     adj = project(make_spec(), flat_drivers(10000, 0.5), [], inv(), "base",
                   Adjustments(adr_multiplier=1.1, occupancy_delta=0.1))
     assert adj.rows[2].room_revenue == pytest.approx(base.rows[2].room_revenue * 1.1 * 0.6 / 0.5)
+
+
+def test_fixed_loan_capped_when_renovation_adjustment_shrinks_total():
+    s = make_spec(financing={"loan_amount": 40e6, "annual_rate": 0.01, "years": 10})
+    p = project(s, flat_drivers(10000, 0.5), [], inv(25e6, 20e6, 5e6), "base",
+                Adjustments(renovation_multiplier=0.4))
+    assert p.total_investment == pytest.approx(38e6)
+    assert p.equity == pytest.approx(0)

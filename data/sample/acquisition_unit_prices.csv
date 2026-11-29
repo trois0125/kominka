@@ -1,0 +1,4 @@
+prefecture,facility_type,price_per_m2,source
+サンプル県,vacation_rental,80000,架空サンプルデータ
+サンプル県,hotel,250000,架空サンプルデータ
+サンプル県,ryokan,150000,架空サンプルデータ
