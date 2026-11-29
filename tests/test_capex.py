@@ -40,3 +40,15 @@ def test_missing_unit_price_row_raises_helpful_error():
     s = spec(location={"prefecture": "未登録県", "municipality": "x", "lat": 35.0, "lon": 135.0})
     with pytest.raises(ValueError, match="取得価格を入力"):
         estimate_investment(s, PRICES)
+
+
+def test_replacement_cost_estimated_from_new_build_unit_price():
+    inv = estimate_investment(spec(), PRICES)  # 木造 250,000 円/m² × 120 m²
+    assert inv.building_replacement_cost.value == 30e6
+    assert inv.building_replacement_cost.kind == "estimate"
+
+
+def test_replacement_cost_input_takes_precedence():
+    s = spec(building={"structure": "wood", "age_years": 40, "replacement_cost": 50e6})
+    inv = estimate_investment(s, PRICES)
+    assert inv.building_replacement_cost.value == 50e6 and inv.building_replacement_cost.kind == "input"

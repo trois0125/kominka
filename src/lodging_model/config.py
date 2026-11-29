@@ -33,6 +33,7 @@ class BuildingSpec(BaseModel):
     structure: Literal["wood", "steel", "rc"]
     age_years: int = Field(ge=0)
     building_ratio: float = Field(default=0.5, ge=0, le=1)
+    replacement_cost: float | None = Field(default=None, gt=0)  # 再取得価額（同じ建物を新築した場合の価額）
 
 
 class FinancingSpec(BaseModel):

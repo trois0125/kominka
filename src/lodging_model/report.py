@@ -14,7 +14,7 @@ from .capex import GRADE_LABELS  # noqa: E402
 from .config import FACILITY_LABELS, SCENARIO_LABELS, SCENARIOS  # noqa: E402
 from .decision import BASIS_LABELS, format_years  # noqa: E402
 from .depreciation import (EQUIPMENT_LIFE, FIXTURES_LIFE, RENOVATION_BUILDING_SHARE,  # noqa: E402
-                           USEFUL_LIFE, used_building_life)
+                           combined_building_life)
 from .opex import BASIS_LABELS as OPEX_BASIS_LABELS  # noqa: E402
 from .pipeline import EvaluationResult  # noqa: E402
 from .provenance import KIND_LABELS  # noqa: E402
@@ -82,7 +82,8 @@ def render_html(result: EvaluationResult) -> str:
     a = spec.assumptions
     horizon = a.horizon_years
     d = result.decision
-    legal = USEFUL_LIFE[spec.building.structure]
+    rc = result.investment.building_replacement_cost
+    life = combined_building_life(result.investment, spec.building)
     pess = result.projections["pessimistic"]
     assumptions = [
         ("悲観・基本・楽観の分位点", f"{a.pessimistic_quantile:g} / {a.base_quantile:g} / {a.optimistic_quantile:g}"),
@@ -102,10 +103,12 @@ def render_html(result: EvaluationResult) -> str:
          + ("" if "building_ratio" in spec.building.model_fields_set else "（未入力のため既定値。仮定値）")),
         ("改修費のうち建物本体に計上する割合",
          f"{RENOVATION_BUILDING_SHARE * 100:.0f}%（残り {(1 - RENOVATION_BUILDING_SHARE) * 100:.0f}% は建物附属設備）"),
+        ("再取得価額（同じ建物を新築したときの価額）",
+         f"{_man(rc.value)}（{KIND_LABELS[rc.kind]}：{rc.source}）" if rc is not None else "不明"),
         ("耐用年数（定額法）",
-         f"取得建物 {used_building_life(legal, spec.building.age_years)} 年"
-         f"（法定 {legal} 年・築 {spec.building.age_years} 年から中古の簡便法で算出）／"
-         f"改修の建物本体 {legal} 年／建物附属設備 {EQUIPMENT_LIFE} 年／開業準備費（器具備品） {FIXTURES_LIFE} 年"),
+         f"建物（取得した建物＋改修費の建物部分） {life.years} 年：{life.detail}／"
+         f"建物附属設備 {EQUIPMENT_LIFE} 年／開業準備費（器具備品） {FIXTURES_LIFE} 年。"
+         "中古建物の耐用年数の判定は簡易計算のため、税理士に確認してください"),
         ("欠損金の扱い", "赤字は計算期間内で無期限に繰り越し、翌年以降の利益と相殺（簡易計算）"),
         ("借入額 / 自己資金",
          f"{_man(pess.total_investment - pess.equity)} / {_man(pess.equity)}（総投資額 {_man(pess.total_investment)}）"),

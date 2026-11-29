@@ -42,7 +42,7 @@ lodging-model evaluate examples/properties/ryokan.yaml \
 | `available_nights_per_year` | 年間営業可能日数（民泊の 180 日上限など。既定 365） |
 | `acquisition_price`, `renovation_cost`, `preopening_cost` | 入力すれば優先。省略すると単価表から推計（レポートで「推計値」と表示） |
 | `renovation_grade` | `light` / `standard` / `full` |
-| `building` | 構造（`wood`/`steel`/`rc`）、築年数、取得価格のうち建物の割合 |
+| `building` | 構造（`wood`/`steel`/`rc`）、築年数、取得価格のうち建物の割合、再取得価額 `replacement_cost`（同じ建物を新築したときの価額。省略すると構造別の新築単価 × 延床で推計） |
 | `financing` | `loan_amount` か `equity_ratio` のどちらか一方、金利、年数、返済方式 |
 | `payback_basis` | 判定に使う回収基準 `equity`（既定）/ `total` |
 | `opex_overrides` | 運営費ひな型の項目を上書き（例 `{staff: 1500000}`） |
@@ -63,6 +63,16 @@ lodging-model evaluate examples/properties/ryokan.yaml \
 ### 取得単価（CSV）
 
 `prefecture,facility_type,price_per_m2,source` — 取得価格を入力しない場合の推計に使います。
+
+## 中古建物の耐用年数
+
+改修費の建物部分（改修費の 70%）は取得した建物と合算して償却し、耐用年数は国税庁の取扱いに沿って次のように決めます（[タックスアンサー 5404](https://www.nta.go.jp/taxes/shiraberu/taxanswer/hojin/5404_qa.htm)）。簡易計算のため、実際の申告は税理士に確認してください。
+
+| 改修費（建物部分） | 耐用年数 |
+|---|---|
+| 取得価額（建物部分）の 50% 以下 | 簡便法 |
+| 取得価額の 50% 超〜再取得価額の 50% 以下 | 見積法の算式（取得価額と改修費で加重） |
+| 再取得価額の 50% 超 | 法定耐用年数 |
 
 ## 推計方法の差し替え（第 2 段階向け）
 

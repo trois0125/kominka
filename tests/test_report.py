@@ -67,3 +67,8 @@ def test_depreciation_tax_and_loan_assumptions_disclosed(result_vr):
 def test_estimated_occupancy_flag_shown_in_comps_table(result_vr):
     html = render_html(result_vr)
     assert "稼働率の種類" in html and "推計" in html
+
+
+def test_building_life_method_and_replacement_cost_disclosed(result_vr):
+    html = render_html(result_vr)
+    assert "再取得価額" in html and "見積法" in html

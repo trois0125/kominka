@@ -13,6 +13,11 @@ renovation_per_m2:
     light: {low: 80000, mid: 120000, high: 180000}
     standard: {low: 150000, mid: 220000, high: 320000}
     full: {low: 300000, mid: 420000, high: 600000}
+# 構造別の新築単価（円/m²）。再取得価額（同じ建物を新築したときの価額）の推計に使う
+new_build_per_m2:
+  wood: 250000
+  steel: 300000
+  rc: 350000
 # 1 室あたりの開業準備費（家具・備品・許認可・開業前販促）
 preopening_per_room:
   vacation_rental: 2000000

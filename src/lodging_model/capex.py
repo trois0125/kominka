@@ -10,6 +10,7 @@ from .config import PropertySpec
 from .provenance import Sourced
 
 GRADE_LABELS = {"light": "軽微", "standard": "標準", "full": "全面"}
+STRUCTURE_LABELS = {"wood": "木造", "steel": "鉄骨造", "rc": "鉄筋コンクリート造"}
 
 
 @dataclass(frozen=True)
@@ -19,6 +20,7 @@ class InitialInvestment:
     renovation_low: float
     renovation_high: float
     preopening: Sourced
+    building_replacement_cost: Sourced | None = None  # 中古建物の耐用年数判定に使う再取得価額
 
     @property
     def total(self) -> float:
@@ -71,4 +73,12 @@ def estimate_investment(spec: PropertySpec, unit_prices_path: Path) -> InitialIn
         per_room = table["preopening_per_room"][ft]
         preopening = Sourced(per_room * spec.rooms, "estimate", f"1 室あたり {per_room:,} 円 × {spec.rooms} 室（{tsrc}）")
 
-    return InitialInvestment(acquisition, renovation, float(low), float(high), preopening)
+    if spec.building.replacement_cost is not None:
+        replacement = Sourced(spec.building.replacement_cost, "input", "物件条件ファイル")
+    else:
+        unit_new = table["new_build_per_m2"][spec.building.structure]
+        replacement = Sourced(
+            unit_new * area, "estimate",
+            f"{STRUCTURE_LABELS[spec.building.structure]}の新築単価 {unit_new:,} 円/m² × 延床 {area:g} m²（{tsrc}）")
+
+    return InitialInvestment(acquisition, renovation, float(low), float(high), preopening, replacement)
