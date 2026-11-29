@@ -9,3 +9,4 @@ items:
   - {key: insurance, label: 保険料, basis: fixed_annual, amount: 60000}
   - {key: property_tax, label: 固定資産税, basis: fixed_annual, amount: 150000}
   - {key: repair_reserve, label: 修繕積立, basis: pct_of_revenue, amount: 0.03}
+  - {key: other_fixed, label: その他固定費（自治会費・管理費など）, basis: fixed_annual, amount: 0}

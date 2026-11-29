@@ -56,6 +56,8 @@ lodging-model evaluate examples/properties/ryokan.yaml \
 - `occupancy`: 0〜1。`occupancy_is_actual` は実績なら `true`、掲載カレンダー等からの推計なら `false`
 - 利用規約に反する方法（禁止されたスクレイピング等）でデータを集めないでください
 
+横持ち形式（1 行 = 1 物件）も読み込めます。列名に `month` がなければ横持ちとみなします。月別の `adr_m01`〜`adr_m12`・`occ_m01`〜`occ_m12` は空欄にでき、月別がない物件は年間平均（`annual_adr_jpy`・`annual_occupancy`）と季節係数で月別に配分します。空のテンプレートは `data/ito/comps_airroi.csv` にあります。
+
 ### 季節係数（CSV）
 
 `prefecture,facility_type,month,occupancy,source` — 観光庁「宿泊旅行統計調査」などの月別稼働率。比較物件の月別データが少ない月の補正に使います。

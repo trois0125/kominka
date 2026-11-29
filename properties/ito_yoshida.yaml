@@ -1,0 +1,32 @@
+# 伊東市吉田 地久保台別荘地の中古戸建を、旅館業許可（簡易宿所）の一棟貸しとして運営する想定。
+# 出典: https://ark-next.com/bukken-detail/499 （情報更新日 2026/07/27、2026-11-29 取得）
+#   価格 税込300万円 / 静岡県伊東市吉田965-97 / 土地 658.97㎡ / 建物 木造2階建 延床106.11㎡ 4LDK
+#   1989年1月築 / 非線引区域・用途地域無指定 / 自然公園法 第2種特別地域 / 公営水道・LPG・浄化槽 / 自治会費 2,500円/月
+# 【仮定】と書いた値は掲載ページにない仮置きです。分かり次第書き換えてください。
+name: 伊東市吉田 地久保台別荘（一棟貸し・旅館業）
+location:
+  prefecture: 静岡県
+  municipality: 伊東市
+  lat: 34.925   # 【仮定】概略位置。Cowork で地図から正確な座標を確認して差し替える
+  lon: 139.105  # 【仮定】同上
+facility_type: vacation_rental
+rooms: 1
+capacity: 8            # 【仮定】4LDK からの想定定員
+floor_area_m2: 106.11
+available_nights_per_year: 365   # 旅館業許可（簡易宿所）
+acquisition_price: 3000000
+renovation_grade: standard       # 水回り＋内装（改修費は推計。見積もりが取れたら renovation_cost に入力）
+building:
+  structure: wood
+  age_years: 38        # 1989年1月築、2027年取得時点
+  building_ratio: 0.5  # 【仮定】取得価格のうち建物の割合
+financing:
+  equity_ratio: 0.3    # 【仮定】
+  annual_rate: 0.02    # 【仮定】
+  years: 15            # 【仮定】
+tax:
+  entity: corporate    # 【仮定】
+payback_basis: equity
+opening: 2027-07-01    # 【仮定】取得・改修・許可取得に約半年
+opex_overrides:
+  other_fixed: 30000   # 自治会費 2,500円/月

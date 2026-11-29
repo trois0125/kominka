@@ -29,3 +29,11 @@ def test_override_marks_item_as_input_and_rejects_unknown_key():
     assert staff.amount.value == 900_000 and staff.amount.kind == "input"
     with pytest.raises(KeyError):
         apply_overrides(items, {"nonexistent": 1})
+
+
+def test_vacation_rental_has_other_fixed_item_defaulting_to_zero():
+    items = apply_overrides(load_opex_template("vacation_rental"), {"other_fixed": 30_000})
+    o = annual_opex(items, rooms=1, net_revenue=0, occupied_room_nights=0, bookings=0)
+    assert o["other_fixed"] == 30_000
+    base = {i.key: i for i in load_opex_template("vacation_rental")}
+    assert base["other_fixed"].amount.value == 0

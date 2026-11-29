@@ -26,3 +26,28 @@ def test_csv_source_rejects_occupancy_outside_0_1(tmp_path):
     bad.write_text(header + "\n" + ",".join(first) + "\n", encoding="utf-8")
     with pytest.raises(ValueError, match="2 行目"):
         CsvCompSource(bad).load()
+
+
+def test_wide_csv_with_monthly_values():
+    comps = {c.comp_id: c for c in CsvCompSource(FIXTURES / "comps_wide.csv").load()}
+    w1 = comps["W001"]
+    assert set(w1.months) == set(range(1, 13))
+    assert w1.months[3].adr == 25300 and w1.months[3].occupancy == 0.4
+    assert w1.occupancy_status() == "推計"
+
+
+def test_wide_csv_annual_only_row():
+    w2 = {c.comp_id: c for c in CsvCompSource(FIXTURES / "comps_wide.csv").load()}["W002"]
+    assert w2.months == {}
+    assert w2.annual_mean("adr") == 30000 and w2.annual_mean("occupancy") == 0.45
+    assert w2.occupancy_status() == "推計"
+
+
+def test_wide_csv_row_without_any_values_rejected(tmp_path):
+    lines = (FIXTURES / "comps_wide.csv").read_text(encoding="utf-8").splitlines()
+    cells = lines[2].split(",")
+    cells[14] = ""  # annual_adr_jpy を空に
+    bad = tmp_path / "bad.csv"
+    bad.write_text(lines[0] + "\n" + ",".join(cells) + "\n", encoding="utf-8")
+    with pytest.raises(ValueError, match="2 行目"):
+        CsvCompSource(bad).load()

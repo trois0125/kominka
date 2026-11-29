@@ -61,7 +61,7 @@ class QuantileEstimator:
                                      "estimate" if n_est else "comps", src + occ_note)
                 else:
                     base_src = f"比較物件 {len(comps)} 件の年間平均の{label}"
-                    n_est = sum(any(not x.occupancy_is_actual for x in c.months.values()) for c in comps)
+                    n_est = sum(c.has_estimated_occupancy() for c in comps)
                     occ_note = f"（{len(comps)} 件中 {n_est} 件が推計稼働率を含む）" if n_est else ""
                     adr[m] = Sourced(float(np.quantile(annual_adr, q)), "comps",
                                      f"{base_src}（{m} 月は比較物件データ不足のため季節補正なし）")

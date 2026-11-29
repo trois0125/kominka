@@ -119,7 +119,7 @@
     <thead><tr><th>ID</th><th class="wrap">名称</th><th>客室</th><th>定員</th><th>年平均単価</th><th>年平均稼働率</th><th>稼働率の種類</th><th>レビュー</th><th class="wrap">出典（取得日）</th></tr></thead>
     <tbody>
     {% for c in r.selection.comps %}
-      <tr class="kind-comps"><td>{{ c.comp_id }}</td><td class="wrap">{{ c.name }}</td><td>{{ c.rooms }}</td><td>{{ c.capacity }}</td><td>{{ c.annual_mean('adr') | yen }}</td><td>{{ c.annual_mean('occupancy') | pct }}</td>{% set n_act = c.months.values() | selectattr('occupancy_is_actual') | list | length %}<td class="{{ 'kind-comps' if n_act == c.months | length else 'kind-estimate' }}">{{ '実績' if n_act == c.months | length else ('推計' if n_act == 0 else '一部推計') }}</td><td>{{ c.review_count }}（{{ c.rating }}）</td><td class="wrap">{{ c.source }}（{{ c.retrieved_on }}）</td></tr>
+      <tr class="kind-comps"><td>{{ c.comp_id }}</td><td class="wrap">{{ c.name }}</td><td>{{ c.rooms }}</td><td>{{ c.capacity }}</td><td>{{ c.annual_mean('adr') | yen }}</td><td>{{ c.annual_mean('occupancy') | pct }}</td>{% set status = c.occupancy_status() %}<td class="{{ 'kind-comps' if status == '実績' else 'kind-estimate' }}">{{ status }}{% if not c.months %}（年間平均のみ）{% endif %}</td><td>{{ c.review_count }}（{{ c.rating }}）</td><td class="wrap">{{ c.source }}（{{ c.retrieved_on }}）</td></tr>
     {% endfor %}
     </tbody>
   </table></div>

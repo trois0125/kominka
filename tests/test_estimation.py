@@ -76,3 +76,14 @@ def test_fallback_adr_is_comps_derived_not_statistic():
     comps = [comp(i, {1: 20000}) for i in range(5)]
     d = QuantileEstimator().estimate(selection(comps), SPEC, FLAT)
     assert d["base"].adr[7].kind == "comps"
+
+
+def test_annual_only_comps_use_seasonal_fallback_and_are_estimates():
+    comps = [Comp(f"A{i}", "年間のみ", 35.0, 135.0, "サンプル県", "vacation_rental", 1, 6, 100, 10, 4.5,
+                  "テスト", date(2026, 12, 1), {}, annual_adr=20000 + i * 1000, annual_occupancy=0.5,
+                  annual_occupancy_is_actual=False) for i in range(5)]
+    idx = SeasonalIndex({m: (1.4 if m == 8 else 1.0) for m in range(1, 13)}, "AirROI 市場")
+    d = QuantileEstimator().estimate(selection(comps), SPEC, idx)
+    assert d["base"].adr[8].value == pytest.approx(22000)
+    assert d["base"].occupancy[8].value == pytest.approx(0.7)
+    assert d["base"].occupancy[8].kind == "estimate"
