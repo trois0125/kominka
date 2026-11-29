@@ -8,12 +8,8 @@ from pydantic import ValidationError
 from .comps import CsvCompSource
 from .config import load_property
 from .pipeline import evaluate
+from .report import render_html
 from .selection import InsufficientCompsError
-
-
-def _render(result) -> str:
-    verdict = "Go" if result.decision.go else "No-Go"
-    return f"<!doctype html><html lang='ja'><body><h1>{result.spec.name}: {verdict}</h1></body></html>"
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -34,7 +30,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"エラー: {e}", file=sys.stderr)
         return 2
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(_render(result), encoding="utf-8")
+    args.out.write_text(render_html(result), encoding="utf-8")
     verdict = "Go" if result.decision.go else "No-Go"
     print(f"{spec.name}: {verdict} → {args.out}")
     return 0

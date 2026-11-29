@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>投資判断レポート｜{{ spec.name }}</title>
+<style>
+  :root {
+    --bg: #fafaf7; --fg: #1f2328; --muted: #5f6670; --line: #d8dbe0; --card: #ffffff;
+    --go: #1f7a4d; --go-bg: #e3f4ea; --ng: #b42318; --ng-bg: #fdecea;
+    --input: #ffffff; --estimate: #fff4d6; --assumption: #f1e8ff; --comps: #e6f1ff; --statistic: #e8f6f3;
+    --warn-bg: #fff3cd; --warn-fg: #6b4e00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181c; --fg: #e6e8eb; --muted: #a0a6ad; --line: #30353c; --card: #1e2126;
+      --go: #6fd39d; --go-bg: #173426; --ng: #ff8f84; --ng-bg: #3a1c1a;
+      --input: #1e2126; --estimate: #3a3218; --assumption: #2e2540; --comps: #1b2b40; --statistic: #18332e;
+      --warn-bg: #3a3218; --warn-fg: #ffd970;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg);
+         font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", "Noto Sans JP", sans-serif; line-height: 1.6; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  h2 { font-size: 1.25rem; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--line); }
+  h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+  .sub { color: var(--muted); margin: 0 0 16px; }
+  .banner { background: var(--warn-bg); color: var(--warn-fg); padding: 10px 14px; border-radius: 8px;
+            font-weight: 600; margin-bottom: 16px; }
+  .warn { background: var(--warn-bg); color: var(--warn-fg); padding: 8px 12px; border-radius: 6px; margin: 8px 0; }
+  .verdict { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; padding: 16px 20px;
+             border-radius: 12px; margin: 8px 0 12px; }
+  .verdict.go { background: var(--go-bg); color: var(--go); }
+  .verdict.nogo { background: var(--ng-bg); color: var(--ng); }
+  .verdict .big { font-size: 2.2rem; font-weight: 800; letter-spacing: .02em; }
+  .checks { list-style: none; padding: 0; margin: 0; }
+  .checks li { margin: 4px 0; }
+  .pass { color: var(--go); font-weight: 700; }
+  .fail { color: var(--ng); font-weight: 700; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+  .card .label { color: var(--muted); font-size: .85rem; }
+  .card .value { font-size: 1.25rem; font-weight: 700; }
+  .scroll { overflow-x: auto; background: var(--card); border: 1px solid var(--line); border-radius: 10px; }
+  table { border-collapse: collapse; width: 100%; font-size: .88rem; }
+  th, td { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { background: var(--bg); position: sticky; top: 0; }
+  td.wrap, th.wrap { white-space: normal; text-align: left; min-width: 240px; }
+  .within { font-weight: 700; }
+  .beyond { color: var(--muted); }
+  .neg { color: var(--ng); }
+  .kind-input { background: var(--input); }
+  .kind-estimate { background: var(--estimate); }
+  .kind-assumption { background: var(--assumption); }
+  .kind-comps { background: var(--comps); }
+  .kind-statistic { background: var(--statistic); }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 16px; font-size: .85rem; }
+  .legend span { padding: 2px 10px; border-radius: 999px; border: 1px solid var(--line); }
+  img.chart { max-width: 100%; height: auto; background: #fff; border-radius: 10px; border: 1px solid var(--line); }
+  .note { color: var(--muted); font-size: .85rem; }
+</style>
+</head>
+<body>
+<main>
+{% if fictional %}
+  <div class="banner">⚠ 架空のサンプルデータに基づく試算です。実際の投資判断には使わないでください。</div>
+{% endif %}
+  <h1>{{ spec.name }}</h1>
+  <p class="sub">{{ facility_label }}・{{ spec.location.prefecture }}{{ spec.location.municipality }}・{{ spec.rooms }} 室・定員 {{ spec.capacity }} 人・延床 {{ spec.floor_area_m2 }} m²・開業 {{ spec.opening.strftime('%Y年%m月') }}</p>
+
+  <div class="legend">
+    <strong>色の凡例:</strong>
+    {% for k, label in kind_labels.items() %}<span class="kind-{{ k }}">{{ label }}</span>{% endfor %}
+  </div>
+
+  <h2>1. 判定</h2>
+  <div class="verdict {{ 'go' if d.go else 'nogo' }}">
+    <div class="big">{{ 'Go' if d.go else 'No-Go' }}</div>
+    <ul class="checks">
+    {% for c in d.checks %}
+      <li><span class="{{ 'pass' if c.passed else 'fail' }}">{{ '✔' if c.passed else '✘' }} {{ c.name }}</span>：{{ c.detail }}</li>
+    {% endfor %}
+    </ul>
+  </div>
+  <p class="note">判定は悲観シナリオ（比較物件の{{ '下位 %g%%' % (spec.assumptions.pessimistic_quantile * 100) }}）で行います。条件：2年目以降の各年の手元資金（税・借入返済後）がプラス、かつ{{ basis_labels[d.basis] }}基準の回収年数が {{ limit }} 年以内。</p>
+  <div class="cards">
+    <div class="card"><div class="label">自己資金基準の回収年数{% if d.basis == 'equity' %}（判定に使用）{% endif %}</div><div class="value">{{ payback_equity }}</div></div>
+    <div class="card"><div class="label">総投資額基準の回収年数{% if d.basis == 'total' %}（判定に使用）{% endif %}</div><div class="value">{{ payback_total }}</div></div>
+    <div class="card"><div class="label">総投資額</div><div class="value">{{ r.projections['pessimistic'].total_investment | man }}</div></div>
+    <div class="card"><div class="label">自己資金</div><div class="value">{{ r.projections['pessimistic'].equity | man }}</div></div>
+  </div>
+
+  <h2>2. シナリオ別収支</h2>
+  <p class="note">太字は回収期限（{{ limit }} 年）以内の年。金額は万円。手元資金 = 営業利益 + 減価償却費 − 支払利息 − 元本返済 − 税金。</p>
+  <img class="chart" alt="累積手元資金の推移" src="data:image/png;base64,{{ chart }}">
+{% for s in scenarios %}
+  {% set p = r.projections[s] %}
+  <h3>{{ scenario_labels[s] }}シナリオ</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>項目</th>{% for row in p.rows %}<th class="{{ 'within' if row.year <= limit else 'beyond' }}">{{ row.year }}年目</th>{% endfor %}</tr></thead>
+    <tbody>
+    {% for key, label in [('room_revenue','客室売上'),('net_revenue','純売上（手数料控除後）'),('opex','運営費'),('depreciation','減価償却費'),('operating_profit','営業利益'),('interest','支払利息'),('principal','元本返済'),('tax','税金'),('cash_flow','手元資金'),('cumulative_cash_flow','累積手元資金')] %}
+      <tr><td>{{ label }}</td>{% for row in p.rows %}{% set v = row[key] %}<td class="{{ 'within' if row.year <= limit else 'beyond' }} {{ 'neg' if v < 0 else '' }}">{{ '{:,.0f}'.format(v / 10000) }}</td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+{% endfor %}
+
+  <h2>3. 根拠</h2>
+  <h3>3-1. 比較物件</h3>
+  <p>選定条件：{{ r.selection.criteria }}（{{ r.selection.comps | length }} 件）{% if r.selection.widened %}。最低件数 {{ spec.assumptions.min_comps }} 件に届かなかったため、半径を {{ r.selection.radius_km }} km まで広げました。{% endif %}</p>
+{% if r.selection.insufficient %}
+  <div class="warn">⚠ 件数不足：比較物件が {{ r.selection.comps | length }} 件しかありません（最低 {{ spec.assumptions.min_comps }} 件）。推計の信頼性が低くなっています。</div>
+{% endif %}
+  <div class="scroll"><table>
+    <thead><tr><th>ID</th><th class="wrap">名称</th><th>客室</th><th>定員</th><th>年平均単価</th><th>年平均稼働率</th><th>レビュー</th><th class="wrap">出典（取得日）</th></tr></thead>
+    <tbody>
+    {% for c in r.selection.comps %}
+      <tr class="kind-comps"><td>{{ c.comp_id }}</td><td class="wrap">{{ c.name }}</td><td>{{ c.rooms }}</td><td>{{ c.capacity }}</td><td>{{ c.annual_mean('adr') | yen }}</td><td>{{ c.annual_mean('occupancy') | pct }}</td><td>{{ c.review_count }}（{{ c.rating }}）</td><td class="wrap">{{ c.source }}（{{ c.retrieved_on }}）</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  <h3>3-2. 月別の単価・稼働率（1 客室あたり）</h3>
+  <p class="note">セルの色は出典の種類を表します。各値の出典はセルにカーソルを合わせると表示されます。立ち上がり期の掛け目を適用する前の値です。</p>
+{% for s in scenarios %}
+  {% set dr = r.drivers[s] %}
+  <div class="scroll"><table>
+    <thead><tr><th>{{ scenario_labels[s] }}</th>{% for m in months %}<th>{{ m }}月</th>{% endfor %}</tr></thead>
+    <tbody>
+      <tr><td>単価</td>{% for m in months %}<td class="kind-{{ dr.adr[m].kind }}" title="{{ dr.adr[m].source }}">{{ '{:,.0f}'.format(dr.adr[m].value) }}</td>{% endfor %}</tr>
+      <tr><td>稼働率</td>{% for m in months %}<td class="kind-{{ dr.occupancy[m].kind }}" title="{{ dr.occupancy[m].source }}">{{ dr.occupancy[m].value | pct }}</td>{% endfor %}</tr>
+    </tbody>
+  </table></div>
+  <p class="note">出典例：{{ dr.adr[8].source }}</p>
+{% endfor %}
+  <p class="note">季節係数の出典：{{ r.seasonal.source }}</p>
+
+  <h3>3-3. 初期投資</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>項目</th><th>金額</th><th class="wrap">根拠</th></tr></thead>
+    <tbody>
+      {% set inv = r.investment %}
+      <tr class="kind-{{ inv.acquisition.kind }}"><td>取得費</td><td>{{ inv.acquisition.value | man }}</td><td class="wrap">{{ kind_labels[inv.acquisition.kind] }}：{{ inv.acquisition.source }}</td></tr>
+      <tr class="kind-{{ inv.renovation.kind }}"><td>改修費</td><td>{{ inv.renovation.value | man }}</td><td class="wrap">{{ kind_labels[inv.renovation.kind] }}：{{ inv.renovation.source }}{% if inv.renovation.kind == 'estimate' %}。推計の幅：{{ inv.renovation_low | man }}〜{{ inv.renovation_high | man }}{% endif %}</td></tr>
+      <tr class="kind-{{ inv.preopening.kind }}"><td>開業準備費</td><td>{{ inv.preopening.value | man }}</td><td class="wrap">{{ kind_labels[inv.preopening.kind] }}：{{ inv.preopening.source }}</td></tr>
+      <tr><td><strong>合計</strong></td><td><strong>{{ inv.total | man }}</strong></td><td class="wrap">見積もりが取れたら物件条件ファイルに入力すると「入力値」に置き換わります。</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3>3-4. 運営費の項目</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>項目</th><th>計算方法</th><th>単価</th><th class="wrap">出典</th></tr></thead>
+    <tbody>
+    {% for it in r.opex_items %}
+      <tr class="kind-{{ it.amount.kind }}"><td>{{ it.label }}</td><td>{{ opex_basis_labels[it.basis] }}</td><td>{% if it.basis == 'pct_of_revenue' %}{{ it.amount.value | pct }}{% else %}{{ it.amount.value | yen }}{% endif %}</td><td class="wrap">{{ kind_labels[it.amount.kind] }}：{{ it.amount.source }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  <h3>3-5. 仮定値の一覧</h3>
+  <div class="scroll"><table>
+    <tbody>
+    {% for label, value in assumptions %}
+      <tr class="kind-assumption"><td>{{ label }}</td><td class="wrap">{{ value }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  <h2>4. 逆算（損益分岐）</h2>
+  <p class="note">{% if d.go %}現在 Go です。ほかの前提を固定したまま、どこまで悪化しても Go を保てるかを示します。{% else %}現在 No-Go です。ほかの前提を固定したまま、どこまで改善すれば Go になるかを示します。{% endif %}（悲観シナリオ）</p>
+  <div class="scroll"><table>
+    <thead><tr><th>前提</th><th>結果</th></tr></thead>
+    <tbody>
+    {% for b in r.breakevens %}
+      <tr><td>{{ b.label }}</td><td class="wrap">
+      {% if b.threshold is none %}
+        {% if b.lever == 'equity_ratio' %}{{ b.label }}{% else %}調べた範囲（{% if b.lever == 'occupancy_delta' %}±50 ポイント{% elif b.lever == 'adr_multiplier' %}{{ '0〜300%' }}{% else %}{{ '0〜300%' }}{% endif %}）では見つかりません{% endif %}
+      {% elif b.lever == 'occupancy_delta' %}稼働率 {{ '%+.1f' % (b.threshold * 100) }} ポイント
+      {% elif b.lever == 'adr_multiplier' %}単価 {{ '%+.0f' % ((b.threshold - 1) * 100) }}%
+      {% elif b.lever == 'renovation_multiplier' %}改修費 {{ '%+.0f' % ((b.threshold - 1) * 100) }}%（{{ (r.investment.renovation.value * b.threshold) | man }}）
+      {% else %}{{ b.label }}
+      {% endif %}
+      </td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+
+  <h2>5. 感度分析</h2>
+  <p class="note">悲観シナリオで前提を一つずつ動かしたときの、{{ basis_labels[d.basis] }}基準の回収年数（現状：{{ payback_equity if d.basis == 'equity' else payback_total }}）。</p>
+  <div class="scroll"><table>
+    <thead><tr><th>前提</th><th>マイナス側</th><th>プラス側</th></tr></thead>
+    <tbody>
+    {% for row in r.sensitivity %}
+      <tr><td>{{ row.label }}</td><td>{{ sens_years(row.payback_down) }}</td><td>{{ sens_years(row.payback_up) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table></div>
+  <p class="note">改修グレード：{{ grade_label }}。このレポートは lodging-model が自動生成しました。</p>
+</main>
+</body>
+</html>

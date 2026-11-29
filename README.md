@@ -1,1 +1,81 @@
-# kominka
+# kominka — 宿泊施設の開業前投資判断モデル
+
+候補物件の条件（YAML）と周辺の比較物件データ（CSV）から、悲観・基本・楽観の 3 シナリオで 10 年分の収支を計算し、**Go/No-Go** を判定して根拠付きの HTML レポートを出力します。
+
+- 判定基準（悲観シナリオ）: 2 年目以降の各年の手元資金（税・借入返済後）がプラス、かつ回収年数が 5 年以内（自己資金基準。設定で総投資額基準に切り替え可）
+- 悲観・基本・楽観 = 比較物件の単価・稼働率の下位 25%・中央値・上位 25%
+- 立ち上がり期の掛け目（稼働率に適用）: 1 年目 60%、2 年目 80%、3 年目以降 100%
+- No-Go のときは「何がどれだけ改善すれば Go か」の逆算と、感度分析も出力します
+
+設計書: `docs/superpowers/specs/2026-11-29-lodging-investment-model-design.md`
+
+> **注意:** `data/sample/` と `examples/properties/` のデータはすべて**架空**です。運営費・改修単価・取得単価の既定値（`src/lodging_model/templates/`）も出典調査前の仮置き値です。実際の判断に使う前に、実データと根拠のある値に置き換えてください。
+
+## インストール
+
+```bash
+pip install -e ".[dev]"
+```
+
+## 使い方
+
+```bash
+lodging-model evaluate examples/properties/ryokan.yaml \
+  --comps data/sample/comps.csv \
+  --seasonality data/sample/seasonality.csv \
+  --unit-prices data/sample/acquisition_unit_prices.csv \
+  --out out/ryokan.html
+```
+
+終了コードは成功時 0、入力エラー（比較物件が見つからない、借入額が総投資額を超える等）のとき 2 です。
+
+## 入力ファイル
+
+### 物件条件（YAML）
+
+`examples/properties/*.yaml` を参考にしてください。主な項目:
+
+| 項目 | 内容 |
+|---|---|
+| `facility_type` | `vacation_rental`（一棟貸し・民泊）/ `hotel` / `ryokan` |
+| `rooms`, `capacity`, `floor_area_m2` | 客室数・定員・延床面積 |
+| `available_nights_per_year` | 年間営業可能日数（民泊の 180 日上限など。既定 365） |
+| `acquisition_price`, `renovation_cost`, `preopening_cost` | 入力すれば優先。省略すると単価表から推計（レポートで「推計値」と表示） |
+| `renovation_grade` | `light` / `standard` / `full` |
+| `building` | 構造（`wood`/`steel`/`rc`）、築年数、取得価格のうち建物の割合 |
+| `financing` | `loan_amount` か `equity_ratio` のどちらか一方、金利、年数、返済方式 |
+| `payback_basis` | 判定に使う回収基準 `equity`（既定）/ `total` |
+| `opex_overrides` | 運営費ひな型の項目を上書き（例 `{staff: 1500000}`） |
+| `assumptions` | 分位点、比較物件の最低件数、立ち上がり期の掛け目、手数料率などの前提 |
+
+### 比較物件（CSV、1 行 = 1 物件 × 1 か月）
+
+`comp_id,name,lat,lon,prefecture,facility_type,rooms,capacity,floor_area_m2,review_count,rating,source,retrieved_on,month,adr_jpy,occupancy,occupancy_is_actual`
+
+- `adr_jpy`: 稼働した 1 客室 1 泊あたりの平均単価（円）
+- `occupancy`: 0〜1。`occupancy_is_actual` は実績なら `true`、掲載カレンダー等からの推計なら `false`
+- 利用規約に反する方法（禁止されたスクレイピング等）でデータを集めないでください
+
+### 季節係数（CSV）
+
+`prefecture,facility_type,month,occupancy,source` — 観光庁「宿泊旅行統計調査」などの月別稼働率。比較物件の月別データが少ない月の補正に使います。
+
+### 取得単価（CSV）
+
+`prefecture,facility_type,price_per_m2,source` — 取得価格を入力しない場合の推計に使います。
+
+## 推計方法の差し替え（第 2 段階向け）
+
+`lodging_model.estimation.Estimator` プロトコル（`estimate(selection, spec, seasonal) -> ScenarioDrivers`）を満たすクラスを `pipeline.evaluate(..., estimator=...)` に渡すと、単価・稼働率の推計を予測モデル等に置き換えられます。
+
+## テスト
+
+```bash
+pytest
+```
+
+## サンプルデータの再生成
+
+```bash
+python scripts/make_sample_data.py
+```

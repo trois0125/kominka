@@ -28,6 +28,7 @@ TYPES = {
     "hotel": (12, (20, 60), 2, (9000, 16000), (0.55, 0.85), 30),
     "ryokan": (12, (8, 20), 3, (25000, 45000), (0.40, 0.70), 60),
 }
+NAME_LABELS = {"vacation_rental": "一棟貸し", "hotel": "ホテル", "ryokan": "旅館"}
 COLUMNS = ["comp_id", "name", "lat", "lon", "prefecture", "facility_type", "rooms", "capacity",
            "floor_area_m2", "review_count", "rating", "source", "retrieved_on",
            "month", "adr_jpy", "occupancy", "occupancy_is_actual"]
@@ -57,7 +58,7 @@ def write_comps(rng: random.Random) -> None:
                     s = SEASON[ft][m - 1]
                     adr = round(base_adr * (0.85 + 0.15 * s) * rng.uniform(0.95, 1.05), -2)
                     occ = round(min(0.95, base_occ * s * rng.uniform(0.92, 1.08)), 3)
-                    w.writerow([cid, f"架空の{ft}物件{i + 1}", lat, lon, PREF, ft, rooms, capacity,
+                    w.writerow([cid, f"架空の{NAME_LABELS[ft]}{i + 1}", lat, lon, PREF, ft, rooms, capacity,
                                 rooms * area_per_room, rng.randint(5, 300), round(rng.uniform(4.0, 4.9), 2),
                                 SOURCE, "2026-11-01", m, int(adr), occ, "false"])
 
